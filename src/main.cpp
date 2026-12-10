@@ -221,11 +221,10 @@ void saleScreen(Customer customer) {
         cout << "\n1. Scan item\n2. Remove item\n3. Undo\n4. Pay\n5. Cancel sale\n";
         int choice = readInt("Choose: ");
 
-        if (choice == 1) {
-            if (undoStack.isFull())
-                cout << "Too many actions, please pay or cancel.\n";
-            else
-                scanItem();
+        if ((choice == 1 || choice == 2) && undoStack.isFull()) {
+            cout << "Too many actions, please pay or cancel.\n";
+        } else if (choice == 1) {
+            scanItem();
         } else if (choice == 2) {
             removeItem();
         } else if (choice == 3) {
@@ -328,7 +327,9 @@ void inventoryMenu() {
             string name = readText("Name: ");
             double price = readDouble("Price: ");
             int quantity = readInt("Stock: ");
-            if (products.insert({id, name, price, quantity}))
+            if (id <= 0 || price < 0 || quantity < 0)
+                cout << "Invalid product data.\n";
+            else if (products.insert({id, name, price, quantity}))
                 cout << "Product added.\n";
             else
                 cout << "This code is already used.\n";

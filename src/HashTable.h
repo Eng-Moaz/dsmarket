@@ -14,6 +14,8 @@ private:
     Node* table[SIZE];
 
     int hash(int id) {
+        if (id < 0)
+            id = -id;
         return id % SIZE;
     }
 
