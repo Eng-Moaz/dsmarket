@@ -2,27 +2,20 @@
 #include <vector>
 using namespace std;
 
-// Circular array queue
 template <typename T>
 class Queue {
 private:
-    T* items;
-    int capacity;
+    static const int SIZE = 20;
+    T items[SIZE];
     int frontIndex;
     int rearIndex;
     int count;
 
 public:
-    Queue(int cap = 20) {
-        capacity = cap;
-        items = new T[capacity];
+    Queue() {
         frontIndex = 0;
         rearIndex = -1;
         count = 0;
-    }
-
-    ~Queue() {
-        delete[] items;
     }
 
     bool isEmpty() {
@@ -30,28 +23,22 @@ public:
     }
 
     bool isFull() {
-        return count == capacity;
+        return count == SIZE;
     }
 
-    bool enqueue(T item) {
-        if (isFull())
-            return false;
-        rearIndex = (rearIndex + 1) % capacity;
+    void enqueue(T item) {
+        rearIndex = (rearIndex + 1) % SIZE;
         items[rearIndex] = item;
         count++;
-        return true;
     }
 
-    bool dequeue(T& item) {
-        if (isEmpty())
-            return false;
-        item = items[frontIndex];
-        frontIndex = (frontIndex + 1) % capacity;
+    T dequeue() {
+        T item = items[frontIndex];
+        frontIndex = (frontIndex + 1) % SIZE;
         count--;
-        return true;
+        return item;
     }
 
-    // call isEmpty() before front() and back()
     T front() {
         return items[frontIndex];
     }
@@ -64,14 +51,10 @@ public:
         return count;
     }
 
-    int getCapacity() {
-        return capacity;
-    }
-
     vector<T> getAll() {
         vector<T> result;
         for (int i = 0; i < count; i++)
-            result.push_back(items[(frontIndex + i) % capacity]);
+            result.push_back(items[(frontIndex + i) % SIZE]);
         return result;
     }
 };

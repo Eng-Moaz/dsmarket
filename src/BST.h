@@ -3,7 +3,6 @@
 #include "Product.h"
 using namespace std;
 
-// Binary search tree of products ordered by product ID
 class BST {
 private:
     struct Node {
@@ -23,11 +22,10 @@ private:
             return newNode;
         }
 
-        if (p.id < node->data.id)
+        if (p.name < node->data.name)
             node->left = insert(node->left, p);
-        else if (p.id > node->data.id)
+        else
             node->right = insert(node->right, p);
-
         return node;
     }
 
@@ -60,12 +58,12 @@ public:
         root = insert(root, p);
     }
 
-    Product* search(int id) {
+    Product* search(string name) {
         Node* current = root;
         while (current != nullptr) {
-            if (id == current->data.id)
+            if (name == current->data.name)
                 return &current->data;
-            if (id < current->data.id)
+            if (name < current->data.name)
                 current = current->left;
             else
                 current = current->right;
@@ -77,10 +75,5 @@ public:
         vector<Product> result;
         inorder(root, result);
         return result;
-    }
-
-    void clear() {
-        destroy(root);
-        root = nullptr;
     }
 };

@@ -1,19 +1,25 @@
 #pragma once
+#include <string>
 #include <vector>
-#include "Customer.h"
 using namespace std;
 
-// Max-heap: higher priority first, if equal then earlier arrival first
+struct Customer {
+    int id;
+    string name;
+    int priority;
+    int arrival;
+};
+
 class PriorityQueue {
 private:
-    Customer* heap;
-    int capacity;
+    static const int SIZE = 20;
+    Customer heap[SIZE];
     int count;
 
     bool comesFirst(Customer a, Customer b) {
         if (a.priority != b.priority)
             return a.priority > b.priority;
-        return a.arrivalTime < b.arrivalTime;
+        return a.arrival < b.arrival;
     }
 
     void swapItems(int i, int j) {
@@ -25,12 +31,10 @@ private:
     void heapifyUp(int i) {
         while (i > 0) {
             int parent = (i - 1) / 2;
-            if (comesFirst(heap[i], heap[parent])) {
-                swapItems(i, parent);
-                i = parent;
-            } else {
+            if (!comesFirst(heap[i], heap[parent]))
                 break;
-            }
+            swapItems(i, parent);
+            i = parent;
         }
     }
 
@@ -44,7 +48,6 @@ private:
                 best = left;
             if (right < count && comesFirst(heap[right], heap[best]))
                 best = right;
-
             if (best == i)
                 break;
 
@@ -54,14 +57,8 @@ private:
     }
 
 public:
-    PriorityQueue(int cap = 50) {
-        capacity = cap;
-        heap = new Customer[capacity];
+    PriorityQueue() {
         count = 0;
-    }
-
-    ~PriorityQueue() {
-        delete[] heap;
     }
 
     bool isEmpty() {
@@ -69,40 +66,30 @@ public:
     }
 
     bool isFull() {
-        return count == capacity;
+        return count == SIZE;
     }
 
-    int size() {
-        return count;
-    }
-
-    bool insert(Customer c) {
-        if (isFull())
-            return false;
+    void insert(Customer c) {
         heap[count] = c;
         heapifyUp(count);
         count++;
-        return true;
     }
 
-    bool extractTop(Customer& c) {
-        if (isEmpty())
-            return false;
-        c = heap[0];
-        heap[0] = heap[count - 1];
+    Customer extractTop() {
+        Customer top = heap[0];
         count--;
+        heap[0] = heap[count];
         heapifyDown(0);
-        return true;
+        return top;
     }
 
-    // call isEmpty() before peek()
     Customer peek() {
         return heap[0];
     }
 
-    bool updatePriority(int customerId, int newPriority) {
+    bool updatePriority(int id, int newPriority) {
         for (int i = 0; i < count; i++) {
-            if (heap[i].id == customerId) {
+            if (heap[i].id == id) {
                 heap[i].priority = newPriority;
                 heapifyUp(i);
                 heapifyDown(i);
@@ -112,16 +99,10 @@ public:
         return false;
     }
 
-    // returns customers in the order they will be served
     vector<Customer> getAll() {
-        PriorityQueue copy(capacity);
-        for (int i = 0; i < count; i++)
-            copy.insert(heap[i]);
-
         vector<Customer> result;
-        Customer c;
-        while (copy.extractTop(c))
-            result.push_back(c);
+        for (int i = 0; i < count; i++)
+            result.push_back(heap[i]);
         return result;
     }
 };

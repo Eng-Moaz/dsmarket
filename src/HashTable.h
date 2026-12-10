@@ -12,7 +12,6 @@ private:
 
     static const int SIZE = 31;
     Node* table[SIZE];
-    int count;
 
     int hash(int id) {
         return id % SIZE;
@@ -20,17 +19,15 @@ private:
 
 public:
     HashTable() {
-        count = 0;
         for (int i = 0; i < SIZE; i++)
             table[i] = nullptr;
     }
 
     ~HashTable() {
         for (int i = 0; i < SIZE; i++) {
-            Node* current = table[i];
-            while (current != nullptr) {
-                Node* temp = current;
-                current = current->next;
+            while (table[i] != nullptr) {
+                Node* temp = table[i];
+                table[i] = table[i]->next;
                 delete temp;
             }
         }
@@ -45,7 +42,6 @@ public:
         newNode->data = p;
         newNode->next = table[index];
         table[index] = newNode;
-        count++;
         return true;
     }
 
@@ -57,6 +53,16 @@ public:
             current = current->next;
         }
         return nullptr;
+    }
+
+    bool update(int id, double price, int quantity) {
+        Product* p = search(id);
+        if (p == nullptr)
+            return false;
+
+        p->price = price;
+        p->quantity = quantity;
+        return true;
     }
 
     bool remove(int id) {
@@ -71,29 +77,12 @@ public:
                 else
                     prev->next = current->next;
                 delete current;
-                count--;
                 return true;
             }
             prev = current;
             current = current->next;
         }
         return false;
-    }
-
-    bool updatePrice(int id, double newPrice) {
-        Product* p = search(id);
-        if (p == nullptr)
-            return false;
-        p->price = newPrice;
-        return true;
-    }
-
-    bool updateQuantity(int id, int newQuantity) {
-        Product* p = search(id);
-        if (p == nullptr)
-            return false;
-        p->quantity = newQuantity;
-        return true;
     }
 
     vector<Product> getAll() {
@@ -106,9 +95,5 @@ public:
             }
         }
         return result;
-    }
-
-    int size() {
-        return count;
     }
 };

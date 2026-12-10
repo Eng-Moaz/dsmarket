@@ -6,26 +6,18 @@ Supermarket Management System - Data Structures project.
 
 | File | Data structure | Used for |
 |------|----------------|----------|
-| `src/HashTable.h` | Hash Table (chaining) | Product lookup by ID |
-| `src/Queue.h` | Circular Queue | Customer service line and restocking |
-| `src/PriorityQueue.h` | Max-Heap | Express / VIP checkout lane |
-| `src/Stack.h` | Stack (linked list) | Undo operations |
-| `src/LinkedList.h` | Singly Linked List | Shopping cart |
-| `src/BST.h` | Binary Search Tree | Products sorted by ID |
+| `src/HashTable.h` | Hash Table | Finding products by code, adding, updating and removing products |
+| `src/Queue.h` | Circular Queue | Customer service line and restock orders |
+| `src/PriorityQueue.h` | Max-Heap | Checkout line (VIP, then Express, then Regular) |
+| `src/Stack.h` | Stack | Undo while scanning items at the cashier |
+| `src/LinkedList.h` | Linked List | Shopping cart |
+| `src/BST.h` | Binary Search Tree | Showing products sorted by name and finding a product by name |
 
-`src/Supermarket.h` / `src/Supermarket.cpp` use all of them together.
+`src/main.cpp` has the menus and uses all of them.
 
-## Branches
-
-- `main` - data structures and the supermarket logic
-- `tui` - console (terminal) version
-- `gui` - Qt desktop version
-
-## Build and run (TUI)
+## Build and run
 
 ```
 g++ -std=c++17 src/*.cpp -o dsmarket
 ./dsmarket
 ```
-
-On Windows (MinGW) the output file is `dsmarket.exe`. You can also just add all the files in `src/` to a Code::Blocks / Visual Studio project.

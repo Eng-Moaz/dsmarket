@@ -4,13 +4,12 @@
 using namespace std;
 
 struct CartItem {
-    int productId;
+    int id;
     string name;
     double price;
     int quantity;
 };
 
-// Singly linked list used as the shopping cart
 class LinkedList {
 private:
     struct Node {
@@ -33,19 +32,18 @@ public:
         return head == nullptr;
     }
 
-    CartItem* find(int productId) {
+    CartItem* find(int id) {
         Node* current = head;
         while (current != nullptr) {
-            if (current->data.productId == productId)
+            if (current->data.id == id)
                 return &current->data;
             current = current->next;
         }
         return nullptr;
     }
 
-    // if the product is already in the cart we just increase its quantity
     void add(CartItem item) {
-        CartItem* existing = find(item.productId);
+        CartItem* existing = find(item.id);
         if (existing != nullptr) {
             existing->quantity += item.quantity;
             return;
@@ -66,41 +64,28 @@ public:
         current->next = newNode;
     }
 
-    bool remove(int productId, CartItem& removed) {
+    void remove(int id, int amount) {
         Node* current = head;
         Node* prev = nullptr;
 
         while (current != nullptr) {
-            if (current->data.productId == productId) {
-                if (prev == nullptr)
-                    head = current->next;
-                else
-                    prev->next = current->next;
-                removed = current->data;
-                delete current;
-                return true;
+            if (current->data.id == id) {
+                current->data.quantity -= amount;
+                if (current->data.quantity <= 0) {
+                    if (prev == nullptr)
+                        head = current->next;
+                    else
+                        prev->next = current->next;
+                    delete current;
+                }
+                return;
             }
             prev = current;
             current = current->next;
         }
-        return false;
     }
 
-    // decreases the quantity, and removes the item if it reaches zero
-    bool removeQuantity(int productId, int amount) {
-        CartItem* item = find(productId);
-        if (item == nullptr)
-            return false;
-
-        item->quantity -= amount;
-        if (item->quantity <= 0) {
-            CartItem removed;
-            remove(productId, removed);
-        }
-        return true;
-    }
-
-    vector<CartItem> traverse() {
+    vector<CartItem> getAll() {
         vector<CartItem> result;
         Node* current = head;
         while (current != nullptr) {
@@ -115,16 +100,6 @@ public:
         Node* current = head;
         while (current != nullptr) {
             sum += current->data.price * current->data.quantity;
-            current = current->next;
-        }
-        return sum;
-    }
-
-    int itemCount() {
-        int sum = 0;
-        Node* current = head;
-        while (current != nullptr) {
-            sum += current->data.quantity;
             current = current->next;
         }
         return sum;

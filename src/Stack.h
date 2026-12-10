@@ -1,70 +1,48 @@
 #pragma once
 #include <string>
-#include "Product.h"
+#include "LinkedList.h"
 using namespace std;
 
 struct Operation {
-    string type;
-    Product product;
-    int quantity;
+    string action;
+    CartItem item;
 };
 
-// Stack using a linked list
 class Stack {
 private:
-    struct Node {
-        Operation data;
-        Node* next;
-    };
-
-    Node* top;
-    int count;
+    static const int SIZE = 100;
+    Operation items[SIZE];
+    int top;
 
 public:
     Stack() {
-        top = nullptr;
-        count = 0;
-    }
-
-    ~Stack() {
-        clear();
+        top = -1;
     }
 
     bool isEmpty() {
-        return top == nullptr;
+        return top == -1;
     }
 
-    int size() {
-        return count;
+    bool isFull() {
+        return top == SIZE - 1;
     }
 
     void push(Operation op) {
-        Node* newNode = new Node;
-        newNode->data = op;
-        newNode->next = top;
-        top = newNode;
-        count++;
+        top++;
+        items[top] = op;
     }
 
-    bool pop(Operation& op) {
-        if (isEmpty())
-            return false;
-        Node* temp = top;
-        op = temp->data;
-        top = top->next;
-        delete temp;
-        count--;
-        return true;
+    Operation pop() {
+        Operation op = items[top];
+        top--;
+        return op;
     }
 
-    // call isEmpty() before peek()
     Operation peek() {
-        return top->data;
+        return items[top];
     }
 
     void clear() {
-        Operation op;
-        while (pop(op)) {
-        }
+        top = -1;
     }
 };
