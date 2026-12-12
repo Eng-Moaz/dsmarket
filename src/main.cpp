@@ -1,7 +1,8 @@
 #include <iostream>
 #include <iomanip>
 #include <string>
-#include <limits>
+#include <sstream>
+#include <cstdlib>
 #include "Product.h"
 #include "HashTable.h"
 #include "BST.h"
@@ -32,43 +33,69 @@ queueType<RestockOrder> restockQueue(20);
 double cartTotal = 0;
 int arrivalCounter = 0;
 
+void clearScreen()
+{
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
+
+void pause()
+{
+    string line;
+    cout << "\nPress Enter to continue...";
+    if (!getline(cin, line))
+        exit(0);
+}
+
 int readInt(string message)
 {
+    string line;
     int value;
+    char extra;
     cout << message;
-    while (!(cin >> value))
+    while (true)
     {
-        if (cin.eof())
+        if (!getline(cin, line))
             exit(0);
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        stringstream ss(line);
+        if (ss >> value && !(ss >> extra))
+            return value;
         cout << "Please enter a number: ";
     }
-    return value;
 }
 
 double readDouble(string message)
 {
+    string line;
     double value;
+    char extra;
     cout << message;
-    while (!(cin >> value))
+    while (true)
     {
-        if (cin.eof())
+        if (!getline(cin, line))
             exit(0);
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        stringstream ss(line);
+        if (ss >> value && !(ss >> extra))
+            return value;
         cout << "Please enter a number: ";
     }
-    return value;
 }
 
 string readText(string message)
 {
     string value;
     cout << message;
-    cin >> ws;
-    getline(cin, value);
-    return value;
+    while (true)
+    {
+        if (!getline(cin, value))
+            exit(0);
+        if (value != "")
+            return value;
+        cout << "Please type something: ";
+    }
 }
 
 void printHeader()
@@ -81,7 +108,8 @@ void productsMenu()
     int choice;
     do
     {
-        cout << "\n--- Products ---" << endl;
+        clearScreen();
+        cout << "--- Products ---" << endl;
         cout << "1. Add product" << endl;
         cout << "2. Search product" << endl;
         cout << "3. Update price and quantity" << endl;
@@ -142,6 +170,8 @@ void productsMenu()
                 tree.inorderTraversal();
             }
         }
+        if (choice != 0)
+            pause();
     } while (choice != 0);
 }
 
@@ -150,7 +180,8 @@ void cartMenu()
     int choice;
     do
     {
-        cout << "\n--- Shopping Cart ---" << endl;
+        clearScreen();
+        cout << "--- Shopping Cart ---" << endl;
         cout << "1. Add item" << endl;
         cout << "2. Remove item" << endl;
         cout << "3. Show cart" << endl;
@@ -259,6 +290,8 @@ void cartMenu()
                 cartTotal = 0;
             }
         }
+        if (choice != 0)
+            pause();
     } while (choice != 0);
 }
 
@@ -267,7 +300,8 @@ void serviceMenu()
     int choice;
     do
     {
-        cout << "\n--- Customer Service Line ---" << endl;
+        clearScreen();
+        cout << "--- Customer Service Line ---" << endl;
         cout << "1. Add customer to the line" << endl;
         cout << "2. Serve next customer" << endl;
         cout << "3. Show first and last customer" << endl;
@@ -304,6 +338,8 @@ void serviceMenu()
                 cout << "Last: " << serviceLine.back() << endl;
             }
         }
+        if (choice != 0)
+            pause();
     } while (choice != 0);
 }
 
@@ -312,7 +348,8 @@ void checkoutMenu()
     int choice;
     do
     {
-        cout << "\n--- Express / VIP Checkout ---" << endl;
+        clearScreen();
+        cout << "--- Express / VIP Checkout ---" << endl;
         cout << "1. Add customer" << endl;
         cout << "2. Serve next customer" << endl;
         cout << "3. Show next customer" << endl;
@@ -369,6 +406,8 @@ void checkoutMenu()
             else
                 checkoutLine.print();
         }
+        if (choice != 0)
+            pause();
     } while (choice != 0);
 }
 
@@ -377,7 +416,8 @@ void restockMenu()
     int choice;
     do
     {
-        cout << "\n--- Restocking ---" << endl;
+        clearScreen();
+        cout << "--- Restocking ---" << endl;
         cout << "1. Request restock" << endl;
         cout << "2. Receive next order" << endl;
         cout << "3. Check status" << endl;
@@ -427,6 +467,8 @@ void restockMenu()
                 cout << "Next order: product " << restockQueue.front().id
                      << ", amount " << restockQueue.front().amount << endl;
         }
+        if (choice != 0)
+            pause();
     } while (choice != 0);
 }
 
@@ -455,7 +497,8 @@ int main()
     int choice;
     do
     {
-        cout << "\n===== Supermarket Management System =====" << endl;
+        clearScreen();
+        cout << "===== Supermarket Management System =====" << endl;
         cout << "1. Products" << endl;
         cout << "2. Shopping cart" << endl;
         cout << "3. Customer service line" << endl;
