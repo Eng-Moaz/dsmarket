@@ -1,101 +1,144 @@
 #pragma once
-#include <vector>
+#include <iostream>
+#include "NodeType.h"
 #include "Product.h"
+#include "BST.h"
 using namespace std;
 
-class HashTable {
-private:
-    struct Node {
-        Product data;
-        Node* next;
-    };
-
-    static const int SIZE = 31;
-    Node* table[SIZE];
-
-    int hash(int id) {
-        if (id < 0)
-            id = -id;
-        return id % SIZE;
-    }
-
+class hashTableType
+{
 public:
-    HashTable() {
-        for (int i = 0; i < SIZE; i++)
-            table[i] = nullptr;
-    }
+    hashTableType();
+    ~hashTableType();
+    bool insert(const Product& item);
+    Product* search(int id);
+    bool update(int id, double newPrice, int newQuantity);
+    bool remove(int id);
+    void copyToTree(bSearchTreeType<Product>& tree);
 
-    ~HashTable() {
-        for (int i = 0; i < SIZE; i++) {
-            while (table[i] != nullptr) {
-                Node* temp = table[i];
-                table[i] = table[i]->next;
-                delete temp;
-            }
-        }
-    }
-
-    bool insert(Product p) {
-        if (search(p.id) != nullptr)
-            return false;
-
-        int index = hash(p.id);
-        Node* newNode = new Node;
-        newNode->data = p;
-        newNode->next = table[index];
-        table[index] = newNode;
-        return true;
-    }
-
-    Product* search(int id) {
-        Node* current = table[hash(id)];
-        while (current != nullptr) {
-            if (current->data.id == id)
-                return &current->data;
-            current = current->next;
-        }
-        return nullptr;
-    }
-
-    bool update(int id, double price, int quantity) {
-        Product* p = search(id);
-        if (p == nullptr)
-            return false;
-
-        p->price = price;
-        p->quantity = quantity;
-        return true;
-    }
-
-    bool remove(int id) {
-        int index = hash(id);
-        Node* current = table[index];
-        Node* prev = nullptr;
-
-        while (current != nullptr) {
-            if (current->data.id == id) {
-                if (prev == nullptr)
-                    table[index] = current->next;
-                else
-                    prev->next = current->next;
-                delete current;
-                return true;
-            }
-            prev = current;
-            current = current->next;
-        }
-        return false;
-    }
-
-    vector<Product> getAll() {
-        vector<Product> result;
-        for (int i = 0; i < SIZE; i++) {
-            Node* current = table[i];
-            while (current != nullptr) {
-                result.push_back(current->data);
-                current = current->next;
-            }
-        }
-        return result;
-    }
+private:
+    static const int HTSize = 13;
+    nodeType<Product> *HT[HTSize];
+    int hashFunction(int id);
 };
+
+hashTableType::hashTableType()
+{
+    for (int i = 0; i < HTSize; i++)
+        HT[i] = NULL;
+}
+
+hashTableType::~hashTableType()
+{
+    nodeType<Product> *temp;
+
+    for (int i = 0; i < HTSize; i++)
+    {
+        while (HT[i] != NULL)
+        {
+            temp = HT[i];
+            HT[i] = HT[i]->link;
+            delete temp;
+        }
+    }
+}
+
+int hashTableType::hashFunction(int id)
+{
+    if (id < 0)
+        id = -id;
+    return id % HTSize;
+}
+
+bool hashTableType::insert(const Product& item)
+{
+    nodeType<Product> *newNode;
+    nodeType<Product> *current;
+    int index;
+
+    if (search(item.id) != NULL)
+        return false;
+
+    newNode = new nodeType<Product>;
+    newNode->info = item;
+    newNode->link = NULL;
+
+    index = hashFunction(item.id);
+    if (HT[index] == NULL)
+        HT[index] = newNode;
+    else
+    {
+        current = HT[index];
+        while (current->link != NULL)
+            current = current->link;
+        current->link = newNode;
+    }
+    return true;
+}
+
+Product* hashTableType::search(int id)
+{
+    nodeType<Product> *current;
+
+    current = HT[hashFunction(id)];
+    while (current != NULL)
+    {
+        if (current->info.id == id)
+            return &current->info;
+        current = current->link;
+    }
+    return NULL;
+}
+
+bool hashTableType::update(int id, double newPrice, int newQuantity)
+{
+    Product *p = search(id);
+
+    if (p == NULL)
+        return false;
+
+    p->price = newPrice;
+    p->quantity = newQuantity;
+    return true;
+}
+
+bool hashTableType::remove(int id)
+{
+    nodeType<Product> *current;
+    nodeType<Product> *trailCurrent;
+    int index = hashFunction(id);
+
+    current = HT[index];
+    trailCurrent = NULL;
+
+    while (current != NULL)
+    {
+        if (current->info.id == id)
+        {
+            if (trailCurrent == NULL)
+                HT[index] = current->link;
+            else
+                trailCurrent->link = current->link;
+            delete current;
+            return true;
+        }
+        trailCurrent = current;
+        current = current->link;
+    }
+    return false;
+}
+
+void hashTableType::copyToTree(bSearchTreeType<Product>& tree)
+{
+    nodeType<Product> *current;
+
+    for (int i = 0; i < HTSize; i++)
+    {
+        current = HT[i];
+        while (current != NULL)
+        {
+            tree.insert(current->info);
+            current = current->link;
+        }
+    }
+}

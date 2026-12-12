@@ -1,60 +1,101 @@
 #pragma once
-#include <vector>
+#include <iostream>
+#include <cassert>
 using namespace std;
 
-template <typename T>
-class Queue {
-private:
-    static const int SIZE = 20;
-    T items[SIZE];
-    int frontIndex;
-    int rearIndex;
-    int count;
-
+template <class Type>
+class queueType
+{
 public:
-    Queue() {
-        frontIndex = 0;
-        rearIndex = -1;
-        count = 0;
-    }
+    queueType(int queueSize = 100);
+    ~queueType();
+    void initializeQueue();
+    bool isEmptyQueue() const;
+    bool isFullQueue() const;
+    Type front() const;
+    Type back() const;
+    void addQueue(const Type& newElement);
+    void deleteQueue();
 
-    bool isEmpty() {
-        return count == 0;
-    }
-
-    bool isFull() {
-        return count == SIZE;
-    }
-
-    void enqueue(T item) {
-        rearIndex = (rearIndex + 1) % SIZE;
-        items[rearIndex] = item;
-        count++;
-    }
-
-    T dequeue() {
-        T item = items[frontIndex];
-        frontIndex = (frontIndex + 1) % SIZE;
-        count--;
-        return item;
-    }
-
-    T front() {
-        return items[frontIndex];
-    }
-
-    T back() {
-        return items[rearIndex];
-    }
-
-    int size() {
-        return count;
-    }
-
-    vector<T> getAll() {
-        vector<T> result;
-        for (int i = 0; i < count; i++)
-            result.push_back(items[(frontIndex + i) % SIZE]);
-        return result;
-    }
+private:
+    int maxQueueSize;
+    int count;
+    int queueFront;
+    int queueRear;
+    Type *list;
 };
+
+template <class Type>
+queueType<Type>::queueType(int queueSize)
+{
+    maxQueueSize = queueSize;
+    queueFront = 0;
+    queueRear = maxQueueSize - 1;
+    count = 0;
+    list = new Type[maxQueueSize];
+}
+
+template <class Type>
+queueType<Type>::~queueType()
+{
+    delete [] list;
+}
+
+template <class Type>
+void queueType<Type>::initializeQueue()
+{
+    queueFront = 0;
+    queueRear = maxQueueSize - 1;
+    count = 0;
+}
+
+template <class Type>
+bool queueType<Type>::isEmptyQueue() const
+{
+    return (count == 0);
+}
+
+template <class Type>
+bool queueType<Type>::isFullQueue() const
+{
+    return (count == maxQueueSize);
+}
+
+template <class Type>
+Type queueType<Type>::front() const
+{
+    assert(!isEmptyQueue());
+    return list[queueFront];
+}
+
+template <class Type>
+Type queueType<Type>::back() const
+{
+    assert(!isEmptyQueue());
+    return list[queueRear];
+}
+
+template <class Type>
+void queueType<Type>::addQueue(const Type& newElement)
+{
+    if (!isFullQueue())
+    {
+        queueRear = (queueRear + 1) % maxQueueSize;
+        count++;
+        list[queueRear] = newElement;
+    }
+    else
+        cout << "Cannot add to a full queue." << endl;
+}
+
+template <class Type>
+void queueType<Type>::deleteQueue()
+{
+    if (!isEmptyQueue())
+    {
+        count--;
+        queueFront = (queueFront + 1) % maxQueueSize;
+    }
+    else
+        cout << "Cannot remove from an empty queue." << endl;
+}

@@ -1,115 +1,165 @@
 #pragma once
-#include <string>
-#include <vector>
+#include <iostream>
+#include "NodeType.h"
 using namespace std;
 
-struct CartItem {
-    int id;
-    string name;
-    double price;
-    int quantity;
-};
-
-class LinkedList {
-private:
-    struct Node {
-        CartItem data;
-        Node* next;
-    };
-
-    Node* head;
-
+template <class Type>
+class linkedListType
+{
 public:
-    LinkedList() {
-        head = nullptr;
-    }
+    linkedListType();
+    ~linkedListType();
+    bool isEmptyList() const;
+    int length() const;
+    void insertLast(const Type& newItem);
+    bool search(const Type& searchItem) const;
+    void deleteNode(const Type& deleteItem);
+    void print() const;
+    void destroyList();
 
-    ~LinkedList() {
-        clear();
-    }
-
-    bool isEmpty() {
-        return head == nullptr;
-    }
-
-    CartItem* find(int id) {
-        Node* current = head;
-        while (current != nullptr) {
-            if (current->data.id == id)
-                return &current->data;
-            current = current->next;
-        }
-        return nullptr;
-    }
-
-    void add(CartItem item) {
-        CartItem* existing = find(item.id);
-        if (existing != nullptr) {
-            existing->quantity += item.quantity;
-            return;
-        }
-
-        Node* newNode = new Node;
-        newNode->data = item;
-        newNode->next = nullptr;
-
-        if (head == nullptr) {
-            head = newNode;
-            return;
-        }
-
-        Node* current = head;
-        while (current->next != nullptr)
-            current = current->next;
-        current->next = newNode;
-    }
-
-    void remove(int id, int amount) {
-        Node* current = head;
-        Node* prev = nullptr;
-
-        while (current != nullptr) {
-            if (current->data.id == id) {
-                current->data.quantity -= amount;
-                if (current->data.quantity <= 0) {
-                    if (prev == nullptr)
-                        head = current->next;
-                    else
-                        prev->next = current->next;
-                    delete current;
-                }
-                return;
-            }
-            prev = current;
-            current = current->next;
-        }
-    }
-
-    vector<CartItem> getAll() {
-        vector<CartItem> result;
-        Node* current = head;
-        while (current != nullptr) {
-            result.push_back(current->data);
-            current = current->next;
-        }
-        return result;
-    }
-
-    double total() {
-        double sum = 0;
-        Node* current = head;
-        while (current != nullptr) {
-            sum += current->data.price * current->data.quantity;
-            current = current->next;
-        }
-        return sum;
-    }
-
-    void clear() {
-        while (head != nullptr) {
-            Node* temp = head;
-            head = head->next;
-            delete temp;
-        }
-    }
+private:
+    nodeType<Type> *first;
+    nodeType<Type> *last;
+    int count;
 };
+
+template <class Type>
+linkedListType<Type>::linkedListType()
+{
+    first = NULL;
+    last = NULL;
+    count = 0;
+}
+
+template <class Type>
+linkedListType<Type>::~linkedListType()
+{
+    destroyList();
+}
+
+template <class Type>
+bool linkedListType<Type>::isEmptyList() const
+{
+    return (first == NULL);
+}
+
+template <class Type>
+int linkedListType<Type>::length() const
+{
+    return count;
+}
+
+template <class Type>
+void linkedListType<Type>::insertLast(const Type& newItem)
+{
+    nodeType<Type> *newNode;
+
+    newNode = new nodeType<Type>;
+    newNode->info = newItem;
+    newNode->link = NULL;
+
+    if (first == NULL)
+    {
+        first = newNode;
+        last = newNode;
+    }
+    else
+    {
+        last->link = newNode;
+        last = newNode;
+    }
+    count++;
+}
+
+template <class Type>
+bool linkedListType<Type>::search(const Type& searchItem) const
+{
+    nodeType<Type> *current;
+    bool found = false;
+
+    current = first;
+    while (current != NULL && !found)
+    {
+        if (current->info == searchItem)
+            found = true;
+        else
+            current = current->link;
+    }
+    return found;
+}
+
+template <class Type>
+void linkedListType<Type>::deleteNode(const Type& deleteItem)
+{
+    nodeType<Type> *current;
+    nodeType<Type> *trailCurrent;
+    bool found;
+
+    if (first == NULL)
+        cout << "Cannot delete from an empty list." << endl;
+    else if (first->info == deleteItem)
+    {
+        current = first;
+        first = first->link;
+        count--;
+        if (first == NULL)
+            last = NULL;
+        delete current;
+    }
+    else
+    {
+        found = false;
+        trailCurrent = first;
+        current = first->link;
+
+        while (current != NULL && !found)
+        {
+            if (current->info == deleteItem)
+                found = true;
+            else
+            {
+                trailCurrent = current;
+                current = current->link;
+            }
+        }
+
+        if (found)
+        {
+            trailCurrent->link = current->link;
+            count--;
+            if (last == current)
+                last = trailCurrent;
+            delete current;
+        }
+        else
+            cout << "The item is not in the list." << endl;
+    }
+}
+
+template <class Type>
+void linkedListType<Type>::print() const
+{
+    nodeType<Type> *current;
+
+    current = first;
+    while (current != NULL)
+    {
+        cout << current->info << endl;
+        current = current->link;
+    }
+}
+
+template <class Type>
+void linkedListType<Type>::destroyList()
+{
+    nodeType<Type> *temp;
+
+    while (first != NULL)
+    {
+        temp = first;
+        first = first->link;
+        delete temp;
+    }
+    last = NULL;
+    count = 0;
+}
